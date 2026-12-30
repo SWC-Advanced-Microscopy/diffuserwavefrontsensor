@@ -110,41 +110,28 @@ function calcPhase(obj)
         obj.gradients = imresize(obj.gradients,obj.gradientImDownscaleFactor);
     end
 
-    %----------   symetrization for gradient integration   ----------
+    %----------   Fourier integration   ----------
     if verbose
         t=tic;
         fprintf('Fourier integration...')
     end
 
-    M=size(obj.gradients,1);
-    N=size(obj.gradients,2);
-    D2=zeros(2*M,2*N,2);
-    D2([1:M],[1:N],:)=obj.gradients;
-    D2(M+[1:M],[1:N],:)=flipud(obj.gradients);
-    D2([1:M],N+[1:N],:)=fliplr(obj.gradients);
-    D2(M+[1:M],N+[1:N],:)=rot90(obj.gradients,2);
-
-
-    %----------   Fourier integration   ----------
-
-    [Kx,Ky]=meshgrid([-N:N-1],[-M:M-1]);
-    Kx=Kx*pi/N; 
-    Ky=Ky*pi/M;
-    S=Kx+1i*Ky;
-    Ks=zeros(2*M,2*N); Ks(S~=0)=1./S(S~=0);
-
-    prov=real( dws.IFFT( -1i*Ks.*dws.FFT(D2(:,:,1)+1i*D2(:,:,2)) ) );
+    integrated = dws.integrateGradients(obj.gradients);
 
     if verbose
         fprintf('done: %0.1f s\n',toc(t))
     end
     % ----------   phase scaling factor   ----------
     SF=obj.gradientImDownscaleFactor*2*pi*pixSize^2/(lambda*camDistance); %scaling factor
-    obj.phaseImage=SF*prov([1:M],[1:N]);
+    obj.phaseImage=SF*integrated;
 
 
     % Get rid of most of the piston, since our sensor can't measure this
     obj.phaseImage=obj.phaseImage-mean(obj.phaseImage(:));
+
+    if obj.subtractTilt
+        obj.phaseImage=dws.subtractTilt(obj.phaseImage);
+    end
 
 
     % Fit Zernikes

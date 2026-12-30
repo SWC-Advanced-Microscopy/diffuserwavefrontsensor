@@ -102,6 +102,13 @@ d.getPhase
 
 d.transCor = false; % return to default value
 
+% Subtract the tilt, which can hide the other aberrations
+d.subtractTilt = true;
+d.getPhase
+
+d.subtractTilt = false; % return to default value
+
+
 % Speed up the calculation
 d.resizeBy = 0.5;
 d.getPhase
