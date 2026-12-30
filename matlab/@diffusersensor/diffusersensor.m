@@ -71,6 +71,8 @@ classdef diffusersensor < handle
         transCor=false %If true, perform a translation correction of last image to reference
                       %before calculating the wavefront 
 
+        subtractTilt=false % If true, subtract the tilt from the phase plot and Zernike coefs
+
         doFitZernike = true % If true we fit Zernike polynomials to the phase plot
         nZernPoly = 13   % Number of Zernike polynomials to return
 
